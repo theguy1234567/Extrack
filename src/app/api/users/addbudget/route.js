@@ -10,10 +10,10 @@ export async function GET(req) {
     await connectToDB();
     const token = req.cookies.get("token")?.value;
 
-    const userID = verifyAndGetUserid(token);
+    const TokenData = verifyAndGetUserid(token);
 
     const budgets = await Budget.find({
-      createdBy: userID,
+      createdBy: TokenData.id,
     })
       .populate("budgetCategory")
       .sort({
@@ -40,7 +40,10 @@ export async function POST(req) {
     await connectToDB();
     const token = req.cookies.get("token")?.value;
 
-    const userID = verifyAndGetUserid(token);
+    const TokenData = verifyAndGetUserid(token);
+    if (!TokenData.id) {
+      return NextResponse.json({ message: "Unauthorized" });
+    }
     const { budgetAmount, periodType, startDate, budgetCategory, endDate } =
       await req.json();
     if (
@@ -68,7 +71,7 @@ export async function POST(req) {
 
     //existing budget overlaping date
     const existingBudget = await Budget.findOne({
-      createdBy: userID,
+      createdBy: TokenData.id,
       budgetCategory: budgetCategoryObjId,
       startDate: {
         $lte: new Date(endDate),
@@ -94,7 +97,7 @@ export async function POST(req) {
       budgetCategory: budgetCategoryObjId,
       periodType,
       startDate,
-      createdBy: userID,
+      createdBy: TokenData.id,
       endDate,
     });
     const savedBudget = await newBudget.save();

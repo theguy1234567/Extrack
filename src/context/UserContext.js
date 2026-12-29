@@ -14,11 +14,14 @@ export function UserProvider({ children }) {
     async function fetchUser() {
       try {
         const res = await axios.get("/api/users/me");
-        setUser(res.data.data);
+        if (res.status == 200) {
+          setUser(res.data.data);
+        } else {
+          setUser(null);
+        }
       } catch (error) {
         console.error("Failed to fetch user:", error);
 
-       
         setUser(null);
       }
     }

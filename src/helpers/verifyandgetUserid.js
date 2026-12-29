@@ -8,5 +8,5 @@ export default function verifyAndGetUserid(token) {
   }
 
   const decoded = jwt.verify(token, process.env.ACC_TOKEN_SEC);
-  return decoded.id;
+  return decoded;
 }

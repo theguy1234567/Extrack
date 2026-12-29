@@ -8,9 +8,9 @@ export async function GET(req) {
   try {
     await connectToDB();
     const token = req.cookies.get("token")?.value;
-    const userID = verifyAndGetUserid(token);
+    const TokenData = verifyAndGetUserid(token);
     const Incomes = await Income.find({
-      createdBy: userID,
+      createdBy: TokenData.id,
     });
     return NextResponse.json(
       { message: "Incomes gathered succesfully", success: true, data: Incomes },
@@ -44,13 +44,13 @@ export async function POST(req) {
       );
     }
 
-    const userID = verifyAndGetUserid(token);
+    const TokenData = verifyAndGetUserid(token);
 
     const newIncome = new Income({
       IncomeSource,
       IncomeAmount,
       description: description || "",
-      createdBy: userID,
+      createdBy: TokenData.id,
     });
     const savedIncome = await newIncome.save();
     return NextResponse.json(

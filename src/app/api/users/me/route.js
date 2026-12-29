@@ -7,7 +7,7 @@ export async function GET(req) {
 
     const tokenData = verifyAndGetUserid(token);
     if (tokenData) {
-      return NextResponse.json({ data: tokenData });
+      return NextResponse.json({ data: tokenData },{status:200});
     }
   } catch (error) {
     return NextResponse.json(

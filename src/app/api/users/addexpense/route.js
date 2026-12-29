@@ -3,6 +3,8 @@ import jwt from "jsonwebtoken";
 import { NextResponse } from "next/server";
 import Expense from "@/models/expensemodel";
 import Category from "@/models/categorymodel";
+import Budget from "@/models/budgetmodel";
+
 import verifyAndGetUserid from "@/helpers/verifyandgetUserid";
 await connectToDB();
 
@@ -10,9 +12,9 @@ export async function GET(req) {
   try {
     const token = req.cookies.get("token")?.value;
 
-    const userID = verifyAndGetUserid(token);
+    const TokenData = verifyAndGetUserid(token);
     const expenses = await Expense.find({
-      createdBy: userID,
+      createdBy: TokenData.id,
     })
       .populate("expenseCategory")
       .sort({ createdAt: -1 });
@@ -61,7 +63,7 @@ export async function POST(req) {
     //validate token
     const token = req.cookies.get("token")?.value;
 
-    const userID = verifyAndGetUserid(token);
+    const TokenData = verifyAndGetUserid(token);
 
     if (!expenseName || !expenseAmount || !expenseCategory) {
       return NextResponse.json(
@@ -74,12 +76,12 @@ export async function POST(req) {
 
     let newCreatedCategory = await Category.findOne({
       categoryName: categoryName,
-      createdBy: userID,
+      createdBy: TokenData.id,
     });
     if (!newCreatedCategory) {
       newCreatedCategory = await Category.create({
         categoryName: categoryName,
-        createdBy: userID,
+        createdBy: TokenData.id,
       });
     }
 
@@ -91,8 +93,26 @@ export async function POST(req) {
       recurrencePeriod: recurrencePeriod || undefined, // this is for the recurrencePeriod we gave enums in the model so a "" string is not a valid . if user gives take that or set it to undefined
       nextBillingDate,
       expenseCategory: newCreatedCategory._id,
-      createdBy: userID,
+      createdBy: TokenData.id,
     });
+    //check remaining budget
+    let foundBudgetCategory = await Budget.findOne({
+      categoryName: categoryName,
+      createdBy: TokenData.id,
+    });
+    //get all expenses till for that category to calculate remaining budget
+    // const totalCategoryExpense = Expense.aggregate([
+    //   {
+    //     $match:{
+    //       createdBy:TokenData.id,
+    //     },
+    //   },
+    //   {
+    //     $lookup:{
+    //       from
+    //     }
+    //   }
+    // ])
     const savedexpense = await newexpense.save();
     return NextResponse.json(
       {

@@ -13,8 +13,8 @@ export async function GET(req) {
 
     const token = req.cookies.get("token")?.value;
 
-    const userID = verifyAndGetUserid(token);
-    const userIDobj = new mongoose.Types.ObjectId(userID);
+    const TokenData = verifyAndGetUserid(token);
+    const userIDobj = new mongoose.Types.ObjectId(TokenData.id);
 
     const [
       expenseRes,

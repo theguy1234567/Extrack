@@ -5,10 +5,10 @@ import Category from "@/models/categorymodel";
 export async function GET(req) {
   try {
     const token = req.cookies.get("token")?.value;
-    const userID = verifyAndGetUserid(token);
+    const TokenData = verifyAndGetUserid(token);
 
     const categories = await Category.find({
-      createdBy: userID,
+      createdBy: TokenData.id,
     }).sort({
       categoryName: 1,
     });
